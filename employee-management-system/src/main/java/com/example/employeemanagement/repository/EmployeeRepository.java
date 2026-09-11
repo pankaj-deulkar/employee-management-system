@@ -2,11 +2,15 @@ package com.example.employeemanagement.repository;
 
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.example.employeemanagement.dto.DepartmentEmployeeCount;
 import com.example.employeemanagement.entity.Employee;
 
 @Repository
@@ -40,4 +44,57 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>{
 	//Find employees from a department whose salary is greater than a given amount.
 	@Query("select e from Employee e where e.department.id= :id and e.salary> :salary")
 	public List<Employee> findEmployeesByDepartmentAndMinimumSalary(@Param("id") long id,@Param("salary") double salary);
+
+	@Query("select e from Employee e where e.salary > :salary")
+	public List<Employee> findEmployeesBySalaryGreaterThan(@Param("salary") double salary);
+     
+	@Query("select e from Employee e where e.salary Between :minSalary AND :maxSalary")
+	public List<Employee> findEmployeesBySalaryRange(@Param("minSalary") double minSalary,
+			                                        @Param("maxSalary") double maxSalary);
+    
+	@Query("select e from Employee e JOIN e.department d where d.name =:name")
+	public List<Employee> findEmployeesByDepartmentName(@Param("name") String name);
+    
+	@Query("select e from Employee e JOIN e.department d where d.name = :name AND e.salary = :salary")
+	public List<Employee> findEmployeesByDepartmentAndSalary(
+			@Param("name") String name,
+			@Param("salary") double salary);
+	
+	@Query("select COUNT(e) from Employee e")
+	public long countEmployees();
+	
+	@Query("select AVG(e.salary) from Employee e")
+	public double getAverageSalary();
+	
+	@Query("select MAX(e.salary) from Employee e")
+	public double getMaximumSalary();
+	
+	@Query("select MIN(e.salary) from Employee e")
+	public double getMinimumSalary();
+	
+	@Query("select SUM(e.salary) from Employee e")
+	public double getTotalSalary();
+	
+	@Query("select new com.example.employeemanagement.dto.DepartmentEmployeeCount(d.name, COUNT(e))"
+			+ "FROM Department d JOIN d.employees e GROUP BY d.name")
+	public List<DepartmentEmployeeCount> getDepartmentEmployeeCount();
+	
+	
+	@Query("SELECT e FROM Employee e ORDER BY e.salary DESC ") 
+	List<Employee> findHighestSalaryEmployee(Pageable pageable); 
+	
+	@Modifying
+	@Transactional
+	@Query("UPDATE Employee e SET e.salary = :salary WHERE e.id = :id")
+	int updateSalary(
+	        @Param("salary") double salary,
+	        @Param("id") long id
+	);
+	
+	
+	@Modifying 
+	@Transactional 
+	@Query(" DELETE FROM Employee e WHERE e.salary < :salary ") 
+	int deleteEmployeesBelowSalary( @Param("salary") double salary );
+	
 }

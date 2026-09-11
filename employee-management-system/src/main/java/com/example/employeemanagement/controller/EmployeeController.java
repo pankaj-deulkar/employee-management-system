@@ -4,6 +4,7 @@ import java.util.List;
 
 import javax.validation.Valid;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.employeemanagement.dto.DepartmentEmployeeCount;
 import com.example.employeemanagement.dto.EmployeeRequest;
 import com.example.employeemanagement.dto.EmployeeResponse;
 import com.example.employeemanagement.entity.Employee;
@@ -41,95 +43,249 @@ public class EmployeeController {
 			               .body(response);
   }
   
+ // @GetMapping
+  //public ResponseEntity<List<EmployeeResponse>> getEmployees()
+  //{
+   //  List<EmployeeResponse> employees = employeeService.getEmployees();
+   //  return ResponseEntity.status(HttpStatus.OK)
+  //  		              .body(employees);
+  //}
+  
   @GetMapping
-  public List<EmployeeResponse> getEmployees()
+  public ResponseEntity<Page<EmployeeResponse>> getEmployees(
+		            @RequestParam(defaultValue = "0") int page,
+		            @RequestParam(defaultValue = "5") int size,
+		            @RequestParam(defaultValue = "id") String sortBy,
+		            @RequestParam(defaultValue = "asc") String direction)
   {
-    return employeeService.getEmployees();
+	  Page<EmployeeResponse> response= employeeService.getEmployees(page, size, sortBy, direction);
+	  return ResponseEntity.status(HttpStatus.OK)
+              .body(response);
   }
   
   @GetMapping("/{id}")
-  public EmployeeResponse getEmployee(@PathVariable Long id)
+  public ResponseEntity<EmployeeResponse> getEmployee(@PathVariable Long id)
   {
-	  return employeeService.getEmployee(id);
+	   EmployeeResponse response= employeeService.getEmployee(id);
+	   
+	   return ResponseEntity.status(HttpStatus.OK)
+			                .body(response);
   }
   
   @DeleteMapping("/{id}")
-  public void delete(@PathVariable Long id)
+  public ResponseEntity<String> delete(@PathVariable Long id)
   {
 	  employeeService.delete(id);
-	 
+	 return ResponseEntity.status(HttpStatus.NO_CONTENT)
+			              .build();
   }
   
   @PutMapping("/{id}")
-  public EmployeeResponse update(@PathVariable Long id, @Valid @RequestBody EmployeeRequest request)
+  public ResponseEntity<EmployeeResponse> update(@PathVariable Long id, 
+		                    @Valid @RequestBody EmployeeRequest request)
   {
-	 return employeeService.update(id, request); 
+	  EmployeeResponse response= employeeService.update(id, request); 
+	  return ResponseEntity.status(HttpStatus.OK)
+			               .body(response);
   }
   
   @GetMapping("/name/{name}")
-  public List<Employee> getByName(@PathVariable String name)
+  public ResponseEntity<List<EmployeeResponse>> getByName(@PathVariable String name)
   {
-	  return employeeService.getByName(name);
+	  List<EmployeeResponse> response = employeeService.getByName(name);
+	  
+	  return ResponseEntity.status(HttpStatus.OK)
+			               .body(response);
   }
   
   @GetMapping("/salary/greater/{salary}")
-  public List<Employee> getEmployeesByHighSalary(@PathVariable double salary)
+  public ResponseEntity<List<EmployeeResponse>> getEmployeesByHighSalary(@PathVariable double salary)
   {
-      return employeeService.getEmployeesByHighSalary(salary);
+	  List<EmployeeResponse> response = employeeService.getEmployeesByHighSalary(salary);
+	  
+	  return ResponseEntity.status(HttpStatus.OK)
+              .body(response);
   }
   
   @GetMapping("/salary/less/{salary}")
-  public List<Employee> getEmployeesWithLessSalary(@PathVariable double salary)
+  public ResponseEntity<List<EmployeeResponse>> getEmployeesWithLessSalary(@PathVariable double salary)
   {
-	  return employeeService.getEmployeesWithLessSalary(salary);
+	  List<EmployeeResponse> response = employeeService.getEmployeesWithLessSalary(salary);
+      
+	  return ResponseEntity.status(HttpStatus.OK)
+              .body(response);
   }
   
   @GetMapping("salary/range")
-  public List<Employee> getEmployeesInSalaryRange(@RequestParam double min,@RequestParam double max)
+  public ResponseEntity<List<EmployeeResponse>> getEmployeesInSalaryRange(
+		  @RequestParam double min,
+		  @RequestParam double max)
   {
-	return  employeeService.getEmployeesInSalaryRange(min, max);
+	  List<EmployeeResponse> response =  employeeService.getEmployeesInSalaryRange(min, max);
+	  return ResponseEntity.status(HttpStatus.OK)
+              .body(response);
   }
   
   @GetMapping("/search")
-  public List<Employee> getEmployeesWithNameContaining(@RequestParam String name)
+  public ResponseEntity<List<EmployeeResponse>> getEmployeesWithNameContaining(@RequestParam String name)
   {
-	  return employeeService.getEmployeesWithNameContaining(name);
+	  List<EmployeeResponse> response = employeeService.getEmployeesWithNameContaining(name);
+	  return ResponseEntity.status(HttpStatus.OK)
+              .body(response);
   }
   
   @GetMapping("/name/startwith")
-  public List<Employee> getEmployeesByNameStartingWith(@RequestParam String name)
+  public ResponseEntity<List<EmployeeResponse>> getEmployeesByNameStartingWith(@RequestParam String name)
   {
-	  return employeeService.getEmployeesByNameStartingWith(name);
+	  List<EmployeeResponse> response = employeeService.getEmployeesByNameStartingWith(name);
+      
+	  return ResponseEntity.status(HttpStatus.OK)
+              .body(response);
   }
   
   @GetMapping("/department/{name}")
-  public List<Employee> getEmployeesByDepartmentName(@PathVariable String name)
+  public ResponseEntity<List<EmployeeResponse>> getEmployeesByDepartmentName(@PathVariable String name)
   {
-	  return employeeService.getEmployeesByDepartmentName(name);
+	  List<EmployeeResponse> response = employeeService.getEmployeesByDepartmentName(name);
+	  return ResponseEntity.status(HttpStatus.OK)
+              .body(response);
   }
   
   @GetMapping("/departmentId/{id}")
-  public List<Employee> getEmployeesByDeptIdSortBySalary(@PathVariable long id)
+  public ResponseEntity<List<EmployeeResponse>> getEmployeesByDeptIdSortBySalary(@PathVariable long id)
   {
-	  return employeeService.getEmployeesByDeptIdSortBySalary(id);
+	  List<EmployeeResponse> response = employeeService.getEmployeesByDeptIdSortBySalary(id);
+      
+	  return ResponseEntity.status(HttpStatus.OK)
+              .body(response);
   }
   
   @GetMapping("/salary/greaterthan/{salary}")
-  public List<Employee> getEmployeesWithSalaryGreaterThan(@PathVariable double salary)
+  public ResponseEntity<List<EmployeeResponse>> getEmployeesWithSalaryGreaterThan(@PathVariable double salary)
   {
-	  return employeeService.getEmployeesWithSalaryGreaterThan(salary);
+	  List<EmployeeResponse> response = employeeService.getEmployeesWithSalaryGreaterThan(salary);
+	  return ResponseEntity.status(HttpStatus.OK)
+              .body(response);
   }
   
   @GetMapping("/dept/{name}")
-  public List<Employee> getEmployeesInDepartment(@PathVariable String name)
+  public ResponseEntity<List<EmployeeResponse>> getEmployeesInDepartment(@PathVariable String name)
   {
-	  return employeeService.getEmployeesInDepartment(name);
+	  List<EmployeeResponse> response = employeeService.getEmployeesInDepartment(name);
+	  return ResponseEntity.status(HttpStatus.OK)
+              .body(response);
   }
   
   @GetMapping("/department/{deptId}/highest-earners")
-  public List<Employee> getHighestEarners(@PathVariable("deptId") long id,
+  public ResponseEntity<List<EmployeeResponse>> getHighestEarners(@PathVariable("deptId") long id,
 		                            @RequestParam double salary)
   {
-	  return employeeService.getHighestEarners(id, salary);
+	  List<EmployeeResponse> response = employeeService.getHighestEarners(id, salary);
+	  return ResponseEntity.status(HttpStatus.OK)
+              .body(response);
   }
+  
+  @GetMapping("/salaryRange")
+  public ResponseEntity<List<EmployeeResponse>> getEmployeesBySalaryRange(
+		  @RequestParam double minSalary,
+		  @RequestParam double maxSalary)
+  {
+	  List<EmployeeResponse> response=employeeService.findEmployeesBySalaryRange(
+			  minSalary, maxSalary);
+	  
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body(response);
+  }
+  
+  @GetMapping("/department/search/{name}")
+  public ResponseEntity<List<EmployeeResponse>> findEmployeesByDepartmentName(
+		  @PathVariable String name)
+  {
+	  List<EmployeeResponse> response=employeeService.findEmployeesByDepartmentName(name);
+	  
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body(response);
+  }
+ 
+  @GetMapping("/department/salary")
+  public ResponseEntity<List<EmployeeResponse>> findEmployeesByDepartmentAndSalary(
+		  @RequestParam String name, 
+		  @RequestParam double salary)
+  {
+	  List<EmployeeResponse> response=employeeService.findEmployeesByDepartmentAndSalary(name, salary);
+	  
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body(response);
+  }
+  
+  @GetMapping("/count")
+  public ResponseEntity<Long> countEmployees()
+  {
+	  Long count=employeeService.countEmployees();
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body(count);
+  }
+  
+  @GetMapping("/salary/average")
+  public ResponseEntity<Double> getAverageSalary()
+  {
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body(employeeService.getAverageSalary());
+  }
+  
+  @GetMapping("/salary/maximum")
+  public ResponseEntity<Double> getMaximumSalary()
+  {
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body(employeeService.getMaximumSalary());
+  }
+  
+  @GetMapping("/salary/minimum")
+  public ResponseEntity<Double> getMinimumSalary()
+  {
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body(employeeService.getMinimumSalary());
+  }
+  
+  @GetMapping("/salary/total")
+  public ResponseEntity<Double> getTotalSalary()
+  {
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body(employeeService.getTotalSalary());
+  }
+  
+  @GetMapping("/statistics/department") 
+  public ResponseEntity<List<DepartmentEmployeeCount>> getDepartmentEmployeeCount() 
+  { 
+	  return ResponseEntity.ok( employeeService.getDepartmentEmployeeCount() ); 
+	  }
+  
+  @GetMapping("/highest-salary") 
+  public ResponseEntity<EmployeeResponse> getHighestSalaryEmployee() 
+  { 
+	  return employeeService .getHighestSalaryEmployee() 
+			  .map(ResponseEntity::ok) 
+			  .orElseGet(() -> ResponseEntity.notFound().build() ); 
+	  }
+  
+  @PutMapping("/{id}/salary") 
+  public ResponseEntity<String> updateSalary( @PathVariable Long id,
+		  @RequestParam double salary) 
+  { boolean updated = employeeService.updateSalary(salary, id) ;
+  if (!updated) 
+  { 
+	  return ResponseEntity .status(HttpStatus.NOT_FOUND) 
+			  .body("Employee not found with id: " + id); 
+	  }
+  return ResponseEntity.ok( "Salary updated successfully" ); 
+  }
+  
+  @DeleteMapping("/salary") 
+  public ResponseEntity<String> deleteEmployeesBelowSalary( 
+		  @RequestParam double salary) 
+  { 
+	  int deletedCount = employeeService.deleteEmployeesBelowSalary(salary);
+	  return ResponseEntity.ok( deletedCount + " employee(s) deleted successfully" ); 
+	  }
+  
 }
