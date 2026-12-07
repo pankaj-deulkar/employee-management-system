@@ -7,9 +7,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import com.example.employeemanagement.dto.DepartmentDTO;
 
 @FeignClient(
-		name="department-service",
-		url="${department.service.url}"
-		)
+		name="department-service"
+	      )
 public interface DepartmentClient {
 
 	@GetMapping("/departments/{id}")
