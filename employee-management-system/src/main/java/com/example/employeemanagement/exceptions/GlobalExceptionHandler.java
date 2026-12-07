@@ -8,6 +8,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import feign.FeignException;
+import feign.RetryableException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -60,6 +63,32 @@ public class GlobalExceptionHandler {
        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
     		                .body(error);
 		
+	}
+	
+	@ExceptionHandler(RetryableException.class)
+	public ResponseEntity<ErrorResponse> handleFeignConnectionException(RetryableException ex)
+	{
+		ErrorResponse error=new ErrorResponse();
+		
+		error.setStatus(503);
+		error.setMessage("Department Service is currently unavailable. Please try again later.");
+		error.setTimeStamp(LocalDateTime.now().toString());
+		
+		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+				.body(error);
+	}
+	
+	@ExceptionHandler(FeignException.NotFound.class)
+	public ResponseEntity<ErrorResponse> handleFeignNotFoundException(FeignException.NotFound ex)
+	{
+		ErrorResponse error=new ErrorResponse();
+		
+		error.setStatus(404);
+		error.setMessage("Department not found in Department Service.");
+		error.setTimeStamp(LocalDateTime.now().toString());
+		
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+				.body(error);
 	}
 	
 	

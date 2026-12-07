@@ -11,8 +11,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.example.employeemanagement.client.DepartmentClient;
+import com.example.employeemanagement.dto.DepartmentDTO;
 import com.example.employeemanagement.dto.DepartmentEmployeeCount;
+import com.example.employeemanagement.dto.EmployeeDepartmentDTO;
 import com.example.employeemanagement.dto.EmployeeRequest;
 import com.example.employeemanagement.dto.EmployeeResponse;
 import com.example.employeemanagement.entity.Department;
@@ -27,12 +31,15 @@ public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
 	private final DepartmentRepository departmentRepository;
+	private final DepartmentClient departmentClient;
     
     public EmployeeService(EmployeeRepository employeeRepository,
-    		DepartmentRepository departmentRepository)
+    		DepartmentRepository departmentRepository,
+    		DepartmentClient departmentClient)
     {
 		this.employeeRepository=employeeRepository;
-		this.departmentRepository =departmentRepository ;
+		this.departmentRepository =departmentRepository;
+		this.departmentClient=departmentClient;
     }
 	
 	public EmployeeResponse createEmployee(EmployeeRequest request)
@@ -472,6 +479,98 @@ public class EmployeeService {
 	public int deleteEmployeesBelowSalary(double salary) 
 	{ 
 		return employeeRepository .deleteEmployeesBelowSalary(salary); 
+	}
+	
+	
+	public List<Employee> findAllEmployees()
+	{
+		List<Employee> employees= employeeRepository.findAllEmployees();
+		
+		for(Employee e:employees)
+		{
+			System.out.println(e.getDepartment().getName());
 		}
+		
+		return employees;
+	}
+	
+	
+	public List<Employee> findAllEmployeesWithDepartment()
+	{
+		List<Employee> employees=employeeRepository.findAllEmployeesWithDepartment();
+		
+		for(Employee e:employees)
+		{
+			System.out.println(e.getDepartment().getName());
+		}
+		return employees;
+	}
+	
+	
+	public List<Employee> findEmployeesWithDepartment()
+	{
+		List<Employee> employees=employeeRepository.findEmployeesWithDepartment();
+		
+		for(Employee e:employees)
+		{
+			System.out.println(e.getDepartment().getName());
+		}
+		return employees;
+	}
+	
+	
+	public List<EmployeeDepartmentDTO> findEmployeeDepartmentDetails()
+	{
+		return employeeRepository.findEmployeeDepartmentDetails();
+	}
+	
+	@Transactional
+	public void testPersistenceContext()
+	{
+		Employee e1=employeeRepository.findById(1L)
+				    .orElseThrow(()-> new EmployeeNotFoundException("Employee not found"));
+		
+		Employee e2=employeeRepository.findById(1L)
+			    .orElseThrow(()-> new EmployeeNotFoundException("Employee not found"));
+	   
+		 System.out.println("Employee 1: " + e1.getName());
+		 System.out.println("Employee 2: " + e2.getName());
+
+		 System.out.println("Same object? " + (e1 == e2));
+	
+	}
+	
+	
+	public EmployeeResponse getHighestPaidEmployee()
+	{
+		    Employee employee= employeeRepository.findFirstByOrderBySalaryDesc()
+		     .orElseThrow(()->new EmployeeNotFoundException("No employees found"));
+	  return this.mapToEmployeeResponse(employee);
+	}
+	
+	@Transactional(readOnly = true)
+	public EmployeeResponse getEmployeedepartmentDetails(Long employeeId)
+	{
+         Employee employee= employeeRepository.findById(employeeId)
+        		            .orElseThrow(()-> new EmployeeNotFoundException
+        		            		        ("Employee Not found With id:"+employeeId));
+         
+         Long departmentId=employee.getDepartment().getId();
+         
+         DepartmentDTO department= departmentClient.getDepartmentById(departmentId);
+         
+         
+         EmployeeResponse employeeResponse=new EmployeeResponse();
+         
+         employeeResponse.setId(employee.getId());
+         employeeResponse.setName(employee.getName());
+         employeeResponse.setSalary(employee.getSalary());
+         
+         employeeResponse.setDepartmentId(department.getId());
+         employeeResponse.setDepartmentName(department.getName());
+         employeeResponse.setLocation(department.getLocation());
+         
+         return employeeResponse;
+	}
 	
 }

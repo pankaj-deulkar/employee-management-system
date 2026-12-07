@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.employeemanagement.dto.DepartmentEmployeeCount;
+import com.example.employeemanagement.dto.EmployeeDepartmentDTO;
 import com.example.employeemanagement.dto.EmployeeRequest;
 import com.example.employeemanagement.dto.EmployeeResponse;
 import com.example.employeemanagement.entity.Employee;
@@ -286,6 +287,63 @@ public class EmployeeController {
   { 
 	  int deletedCount = employeeService.deleteEmployeesBelowSalary(salary);
 	  return ResponseEntity.ok( deletedCount + " employee(s) deleted successfully" ); 
-	  }
+  }
+  
+  @GetMapping("/n-plus-one")
+  public ResponseEntity<String> findAllEmployees()
+  {
+	  employeeService.findAllEmployees();
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body("N+1 demonstration completed. Check console for SQL queries.");
+  }
+  
+  @GetMapping("/join-fetch")
+  public ResponseEntity<String> findAllEmployeesWithdepartment()
+  {
+	  employeeService.findAllEmployeesWithDepartment();
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body("JOIN FETCH completed. Check console for SQL queries.");
+  }
+  
+  
+  @GetMapping("/entity-graph")
+  public ResponseEntity<String> findEmployeesWithDepartment() {
+
+      employeeService.findEmployeesWithDepartment();
+
+      return ResponseEntity
+              .status(HttpStatus.OK)
+              .body("EntityGraph completed. Check console for SQL queries.");
+  }
+  
+  @GetMapping("/department-details")
+  public ResponseEntity<List<EmployeeDepartmentDTO>> findEmployeeDepartmentDetails()
+  {
+	  return ResponseEntity.status(HttpStatus.OK)
+			               .body(employeeService.findEmployeeDepartmentDetails());
+  }
+  
+  @GetMapping("/test-persistence-context")
+  public ResponseEntity<String> testPersistenceContext()
+  {
+	  employeeService.testPersistenceContext();
+	  
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body("Persistence Context test completed. Check console");
+  }
+  
+  @GetMapping("/highest-salary-employee")
+  public ResponseEntity<EmployeeResponse> getHighestPaidEmployee()
+  {
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body(employeeService.getHighestPaidEmployee());
+  }
+  
+  @GetMapping("/department-details/{id}")
+  public ResponseEntity<EmployeeResponse> getEmployeeDepartmentDetails(@PathVariable Long id)
+  {
+	  return ResponseEntity.status(HttpStatus.OK)
+			  .body(employeeService.getEmployeedepartmentDetails(id));
+  }
   
 }

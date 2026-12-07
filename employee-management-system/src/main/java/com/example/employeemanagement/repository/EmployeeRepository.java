@@ -1,8 +1,10 @@
 package com.example.employeemanagement.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.employeemanagement.dto.DepartmentEmployeeCount;
+import com.example.employeemanagement.dto.EmployeeDepartmentDTO;
 import com.example.employeemanagement.entity.Employee;
 
 @Repository
@@ -96,5 +99,24 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>{
 	@Transactional 
 	@Query(" DELETE FROM Employee e WHERE e.salary < :salary ") 
 	int deleteEmployeesBelowSalary( @Param("salary") double salary );
+	
+	@Query("select e from Employee e")
+	List<Employee> findAllEmployees();
+	
+	
+	@Query("select e from Employee e JOIN FETCH e.department")
+	List<Employee> findAllEmployeesWithDepartment();
+	
+	@EntityGraph(attributePaths = {"department"})
+	@Query("SELECT e FROM Employee e")
+	List<Employee> findEmployeesWithDepartment();
+	
+	@Query("SELECT new com.example.employeemanagement.dto.EmployeeDepartmentDTO(" +
+		       "e.name, e.salary, d.name) " +
+		       "FROM Employee e " +
+		       "JOIN e.department d")
+		List<EmployeeDepartmentDTO> findEmployeeDepartmentDetails();
+	
+	Optional<Employee> findFirstByOrderBySalaryDesc();
 	
 }

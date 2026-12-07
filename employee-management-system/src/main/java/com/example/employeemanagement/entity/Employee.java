@@ -1,6 +1,7 @@
 package com.example.employeemanagement.entity;
 
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -19,7 +20,7 @@ public class Employee {
 	private Long id;
 	private String name;
 	private Double salary;
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name="department_id")
 	@JsonIgnoreProperties("employees")
 	private Department department;
