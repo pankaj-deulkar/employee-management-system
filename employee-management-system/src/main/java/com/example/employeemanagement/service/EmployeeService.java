@@ -31,15 +31,15 @@ public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
 	private final DepartmentRepository departmentRepository;
-	private final DepartmentClient departmentClient;
+	private final DepartmentIntegrationService departmentIntegrationService;
     
     public EmployeeService(EmployeeRepository employeeRepository,
     		DepartmentRepository departmentRepository,
-    		DepartmentClient departmentClient)
+    		DepartmentIntegrationService departmentIntegrationService)
     {
 		this.employeeRepository=employeeRepository;
 		this.departmentRepository =departmentRepository;
-		this.departmentClient=departmentClient;
+		this.departmentIntegrationService=departmentIntegrationService;
     }
 	
 	public EmployeeResponse createEmployee(EmployeeRequest request)
@@ -557,7 +557,7 @@ public class EmployeeService {
          
          Long departmentId=employee.getDepartment().getId();
          
-         DepartmentDTO department= departmentClient.getDepartmentById(departmentId);
+         DepartmentDTO department= departmentIntegrationService.getDepartment(departmentId);
          
          
          EmployeeResponse employeeResponse=new EmployeeResponse();

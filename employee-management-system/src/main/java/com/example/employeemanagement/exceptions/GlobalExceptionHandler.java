@@ -91,5 +91,18 @@ public class GlobalExceptionHandler {
 				.body(error);
 	}
 	
+	@ExceptionHandler(DepartmentServiceUnavailableException.class)
+	public ResponseEntity<ErrorResponse> handleDepartmentServiceUnavailable(DepartmentServiceUnavailableException ex)
+	{
+		ErrorResponse error=new ErrorResponse();
+		error.setStatus(503);
+		error.setMessage(ex.getMessage());
+		error.setTimeStamp(LocalDateTime.now().toString());
+		
+		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+				.body(error);
+       
+	}
+	
 	
 }
